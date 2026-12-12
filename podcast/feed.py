@@ -50,12 +50,15 @@ def item_xml(notes: dict, base: str, rate_url: str) -> str:
     lines = []
     for s in notes["segments"]:
         line = f"<b>{_hms(s['start'])}</b> {escape(s.get('title') or s.get('id', ''))}"
-        if s.get("summary"):
+        if s.get("summary") and not s.get("stories"):
             line += f"<br/>{escape(s['summary'])}"
-        links = [f'<a href="{escape(x["url"])}">{escape(x.get("name") or "source")}</a>'
-                 for x in s.get("sources", []) if str(x.get("url", "")).startswith("https://")]
-        if links:
-            line += "<br/>" + " · ".join(links)
+        for item in (s.get("stories") or [s]):
+            if item is not s:
+                line += f"<br/>• {escape(item.get('title', ''))}"
+            links = [f'<a href="{escape(x["url"])}">{escape(x.get("name") or "source")}</a>'
+                     for x in item.get("sources", []) if str(x.get("url", "")).startswith("https://")]
+            if links:
+                line += "<br/>" + " · ".join(links)
         lines.append(f"<p>{line}</p>")
     if rate_url:
         lines.append(f'<p><a href="{escape(rate_url)}">Rate today\'s stories</a></p>')
