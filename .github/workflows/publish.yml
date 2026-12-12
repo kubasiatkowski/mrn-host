@@ -34,6 +34,12 @@ jobs:
           echo "FEED_PATH=$P" >> "$GITHUB_ENV"
           jq -r '.client_payload.rate_url // ""' "$GITHUB_EVENT_PATH" | sed 's/^/RATE_URL=/' >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/in"
+          mkdir -p "$RUNNER_TEMP/new"
+          if [ "$(jq '.client_payload.brief == null' "$GITHUB_EVENT_PATH")" = "true" ]; then
+            echo "No brief in the event: rebuilding the feed only"
+            echo "REBUILD_ONLY=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           jq '.client_payload.brief' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/in/brief.json"
           D=$(jq -r '.date' "$RUNNER_TEMP/in/brief.json")
           [[ "$D" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "Bad date"; exit 1; }
@@ -46,6 +52,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -q -r requirements.txt
       - name: Text to speech
+        if: env.REBUILD_ONLY != '1'
         run: python -m podcast.brief_audio "$RUNNER_TEMP/in/brief.json" "$RUNNER_TEMP/new"
       - name: Build site
         run: |
@@ -60,6 +67,11 @@ jobs:
           path: _site
           retention-days: 1
       - uses: actions/deploy-pages@v4
+      - name: Check the live feed
+        run: |
+          sleep 45
+          curl -sf "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/$FEED_PATH/feed.xml" \
+            | grep -oE '<title>[^<]*</title>|[0-9-]+\.mp3\?v=[0-9]+' | sed 's/<[^>]*>//g'
       # Remove the uploaded site so it can't be downloaded from this public run page.
       - name: Delete site artifact
         if: always()

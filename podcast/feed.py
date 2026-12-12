@@ -64,9 +64,9 @@ def item_xml(notes: dict, base: str, rate_url: str) -> str:
     <title>{escape(title)}</title>
     <guid isPermaLink="false">morning-ride-news-{date}-{notes['bytes']}</guid>
     <pubDate>{format_datetime(pub)}</pubDate>
-    <enclosure url="{base}/{date}.mp3" length="{notes['bytes']}" type="audio/mpeg"/>
+    <enclosure url="{base}/{date}.mp3?v={notes['bytes']}" length="{notes['bytes']}" type="audio/mpeg"/>
     <itunes:duration>{notes['durationSec']}</itunes:duration>
-    <podcast:chapters url="{base}/{date}.chapters.json" type="application/json+chapters"/>
+    <podcast:chapters url="{base}/{date}.chapters.json?v={notes['bytes']}" type="application/json+chapters"/>
     <description><![CDATA[{"".join(lines)}]]></description>
   </item>"""
 
