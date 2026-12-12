@@ -62,7 +62,7 @@ def item_xml(notes: dict, base: str, rate_url: str) -> str:
     title = f"{d.strftime('%a %d %b')}: {notes.get('title', '')}"
     return f"""  <item>
     <title>{escape(title)}</title>
-    <guid isPermaLink="false">morning-ride-news-{date}</guid>
+    <guid isPermaLink="false">morning-ride-news-{date}-{notes['bytes']}</guid>
     <pubDate>{format_datetime(pub)}</pubDate>
     <enclosure url="{base}/{date}.mp3" length="{notes['bytes']}" type="audio/mpeg"/>
     <itunes:duration>{notes['durationSec']}</itunes:duration>
